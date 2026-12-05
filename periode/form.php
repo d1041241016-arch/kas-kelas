@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->prepare('INSERT INTO periode_iuran (nama_periode, nominal, jatuh_tempo, keterangan) VALUES (?, ?, ?, ?)')
                    ->execute([$data['nama_periode'], $data['nominal'], $data['jatuh_tempo'], $data['keterangan'] ?: null]);
                 if (!empty($_POST['buat_tagihan'])) {
-                    $db->prepare("INSERT INTO pembayaran_iuran (user_id, periode_id, jumlah_bayar, status) SELECT id, ?, 0, 'belum' FROM users WHERE role = 'anggota'")
+                    $db->prepare("INSERT INTO pembayaran_iuran (user_id, periode_id, jumlah_bayar, status) SELECT id, ?, 0, 'belum' FROM users WHERE role = 'anggota' AND aktif = 1")
                        ->execute([(int)$db->lastInsertId()]);
                 }
             }

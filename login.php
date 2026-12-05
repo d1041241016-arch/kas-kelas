@@ -2,7 +2,8 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/layout.php';
 
-if (isset($_SESSION['user_id'])) redirect('/dashboard.php');
+// Jika sudah login, jangan paksa ke beranda: pengguna boleh masuk dengan akun lain (mis. akun baru)
+$sudah = isset($_SESSION['user_id']) ? ($_SESSION['nama'] ?? '') : null;
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -10,18 +11,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ident = trim($_POST['nim_email'] ?? '');
     $pass  = $_POST['password'] ?? '';
 
-    $s = pdo()->prepare('SELECT id, nama, password, role FROM users WHERE nim_email = ?');
+    $s = pdo()->prepare('SELECT id, nama, password, role, aktif FROM users WHERE nim_email = ?');
     $s->execute([$ident]);
     $u = $s->fetch();
 
-    if ($u && password_verify($pass, $u['password'])) {
+    if ($u && password_verify($pass, $u['password']) && (int)$u['aktif'] === 0) {
+        $error = 'Akun ini sudah dinonaktifkan. Hubungi bendahara.';
+    } elseif ($u && password_verify($pass, $u['password'])) {
         session_regenerate_id(true);          // cegah session fixation
         $_SESSION['user_id'] = (int)$u['id'];
         $_SESSION['nama']    = $u['nama'];
         $_SESSION['role']    = $u['role'];
         redirect('/dashboard.php');
     }
-    $error = 'Email/NIM atau password salah. Coba lagi.';   // pesan sama agar akun tidak bisa ditebak
+    if ($error === '') $error = 'Email/NIM atau password salah. Coba lagi.';   // pesan sama agar akun tidak bisa ditebak
 }
 ?>
 <!DOCTYPE html>
@@ -40,6 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="login-logo"><i class="bi bi-wallet2"></i></div>
       <h1 class="h4 text-center fw-bold mb-1">Kas Kelas</h1>
       <p class="text-center text-muted mb-4">Masuk untuk melihat iuran dan kas kelas</p>
+      <?php if ($sudah !== null): ?><div class="alert alert-info py-2">Kamu sedang login sebagai <strong><?= e($sudah) ?></strong>.
+        <a href="<?= BASE_URL ?>/dashboard.php">Ke beranda</a> atau masuk dengan akun lain di bawah.</div><?php endif; ?>
       <?php if ($error): ?><div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle me-1"></i><?= e($error) ?></div><?php endif; ?>
       <form method="post" autocomplete="off">
         <?= csrf_field() ?>

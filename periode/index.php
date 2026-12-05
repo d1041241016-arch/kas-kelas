@@ -15,7 +15,7 @@ render_header('Periode Iuran', 'Atur besar iuran dan batas waktu bayar untuk set
     <td class="text-end">
       <a href="../pembayaran/index.php?periode_id=<?= (int)$r['periode_id'] ?>" class="btn btn-sm btn-outline-success">Pembayaran</a>
       <a href="form.php?id=<?= (int)$r['periode_id'] ?>" class="btn btn-sm btn-outline-primary">Ubah</a>
-      <form method="post" action="hapus.php" class="d-inline" onsubmit="return confirm('Hapus periode ini beserta semua tagihannya?')">
+      <form method="post" action="hapus.php" class="d-inline" onsubmit="return confirm('Hapus periode ini? Periode yang sudah punya pembayaran lunas tidak dapat dihapus.')">
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['periode_id'] ?>">
         <button class="btn btn-sm btn-outline-danger">Hapus</button></form>
     </td></tr>

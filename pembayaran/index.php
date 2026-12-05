@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $periode) {
 
 $rows = [];
 if ($periode) {
-    $q = $db->prepare('SELECT b.id, u.nama, b.jumlah_bayar, b.tanggal_bayar, b.status, b.catatan
+    $q = $db->prepare('SELECT b.id, u.nama, u.aktif, b.jumlah_bayar, b.tanggal_bayar, b.status, b.catatan
         FROM pembayaran_iuran b JOIN users u ON u.id = b.user_id WHERE b.periode_id = ? ORDER BY u.nama');
     $q->execute([$pid]);
     $rows = $q->fetchAll();
@@ -61,11 +61,12 @@ render_header('Pembayaran Iuran', 'Pilih periode, lalu klik Lunas pada anggota y
 <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
   <thead><tr><th>Nama</th><th>Status</th><th>Tanggal Bayar</th><th>Catatan</th><th class="text-end">Aksi</th></tr></thead><tbody>
   <?php foreach ($rows as $r): ?>
-    <tr><td><?= e($r['nama']) ?></td>
+    <tr><td><?= e($r['nama']) ?><?php if (!$r['aktif']): ?> <span class="badge bg-secondary">nonaktif</span><?php endif; ?></td>
     <td><span class="badge bg-<?= $r['status'] === 'lunas' ? 'success' : 'warning text-dark' ?>"><?= e($r['status']) ?></span></td>
     <td><?= tgl($r['tanggal_bayar']) ?></td><td><?= e($r['catatan']) ?></td>
     <td class="text-end">
-      <?php if ($r['status'] === 'belum'): ?>
+      <?php if (!$r['aktif']): ?><span class="text-muted small">Anggota nonaktif</span>
+      <?php elseif ($r['status'] === 'belum'): ?>
         <form method="post" class="d-inline-flex gap-1">
           <?= csrf_field() ?><input type="hidden" name="periode_id" value="<?= $pid ?>"><input type="hidden" name="bayar_id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="aksi" value="bayar">
           <input type="date" name="tanggal_bayar" class="form-control form-control-sm" value="<?= date('Y-m-d') ?>" required>

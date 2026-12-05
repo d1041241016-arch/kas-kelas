@@ -18,12 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama = trim($_POST['nama'] ?? '');
     $ident = trim($_POST['nim_email'] ?? '');
     $pass = $_POST['password'] ?? '';
+    $pass2 = $_POST['password2'] ?? '';
     $data = ['nama' => $nama, 'nim_email' => $ident];
 
     if ($nama === '' || panjang($nama) > 100)   $errors[] = 'Nama wajib diisi (maksimal 100 karakter).';
     if ($ident === '' || panjang($ident) > 100) $errors[] = 'Email/NIM wajib diisi (maksimal 100 karakter).';
     if (!$id && strlen($pass) < 6)                $errors[] = 'Password wajib diisi, minimal 6 karakter.';
     if ($id && $pass !== '' && strlen($pass) < 6) $errors[] = 'Password baru minimal 6 karakter.';
+    if (($pass !== '' || !$id) && $pass !== $pass2) $errors[] = 'Konfirmasi password tidak sama.';
 
     if (!$errors) {
         $c = pdo()->prepare('SELECT COUNT(*) FROM users WHERE nim_email = ? AND id <> ?');
@@ -47,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $db->commit();
         } catch (Throwable $ex) { $db->rollBack(); throw $ex; }
-        flash('success', $id ? 'Data anggota diperbarui.' : 'Anggota ditambahkan.');
+        flash('success', $id ? 'Data anggota diperbarui.' : 'Anggota ditambahkan. Login memakai email/NIM "' . $ident . '" dan password yang baru diisi.');
         redirect('/anggota/index.php');
     }
 }
@@ -59,7 +61,11 @@ render_header($id ? 'Ubah Anggota' : 'Tambah Anggota');
   <div class="mb-3"><label class="form-label">Nama</label><input name="nama" class="form-control" value="<?= e($data['nama']) ?>" required maxlength="100"></div>
   <div class="mb-3"><label class="form-label">Email / NIM (untuk login)</label><input name="nim_email" class="form-control" value="<?= e($data['nim_email']) ?>" required maxlength="100"></div>
   <div class="mb-3"><label class="form-label">Password <?= $id ? '(kosongkan jika tidak diubah)' : '' ?></label>
-    <input type="password" name="password" class="form-control" <?= $id ? '' : 'required' ?> minlength="6"></div>
+    <input type="password" name="password" id="pw1" class="form-control" <?= $id ? '' : 'required' ?> minlength="6" autocomplete="new-password"></div>
+  <div class="mb-3"><label class="form-label">Ulangi password</label>
+    <input type="password" name="password2" id="pw2" class="form-control" <?= $id ? '' : 'required' ?> autocomplete="new-password"></div>
+  <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="lihat" onclick="document.getElementById('pw1').type=document.getElementById('pw2').type=this.checked?'text':'password'">
+    <label class="form-check-label" for="lihat">Tampilkan password</label></div>
   <div><button class="btn btn-primary">Simpan</button> <a href="index.php" class="btn btn-link">Batal</a></div>
 </form>
 <?php render_footer();

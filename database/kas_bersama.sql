@@ -36,6 +36,8 @@ CREATE TABLE users (
   nim_email   VARCHAR(100) NOT NULL UNIQUE,      -- identitas login
   password    VARCHAR(255) NOT NULL,             -- hasil password_hash(), bukan teks biasa
   role        ENUM('bendahara','anggota') NOT NULL DEFAULT 'anggota',
+  aktif       TINYINT(1) NOT NULL DEFAULT 1,          -- 0 = dinonaktifkan (soft delete)
+  dihapus_pada DATETIME NULL,
   created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
