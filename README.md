@@ -19,7 +19,10 @@ Proyek UAS Pemrograman Web (individu) oleh **Fidela (D1041241016)**, Teknik Info
 - [x] Deploy website dan basis data ke hosting InfinityFree: http://kaskelas-fidela.lovestoblog.com
 
 ### Tahap akhir
-- [ ] (isi saat dikerjakan)
+- [x] Menerapkan masukan kegiatan: perbaikan login akun baru (konfirmasi password, pesan jelas) dan penghapusan anggota dengan soft delete serta pengecekan transaksi
+- [x] Menambah kolom aktif dan dihapus_pada pada tabel users, lalu memperbarui database dan website di hosting InfinityFree
+- [X] Menguji skenario uji proses pada website online dan mengambil tangkapan layar untuk laporan
+- [X] Finalisasi laporan KP, video penjelasan perbaikan, dan pengumpulan melalui Edlink
 
 ## Alur Git
 - `master`: hanya berisi README.md (progres milestone)
